@@ -1,6 +1,6 @@
 # Lira
 
-Tu música, a tu manera. Para Windows y Android.
+Tu música, a tu manera. Para Windows, Mac y Android.
 
 **Descarga:** https://admsit0.github.io/lira-releases/ (te da el archivo que va con tu dispositivo)
 
