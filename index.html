@@ -180,6 +180,32 @@
   .steps-note { margin: 22px auto 0; max-width: 640px; font-size: 13.5px; color: var(--text-3); }
   .steps-note:empty { display: none; }
 
+  /* other platforms: a quiet disclosure under the download button */
+  .meta .alt { color: var(--text-2); border-bottom: 1px dashed rgba(255,244,232,.25); transition: color .2s, border-color .2s; }
+  .meta .alt:hover { color: var(--text); border-color: rgba(255,160,110,.6); }
+  .others { margin: 22px auto 0; max-width: 440px; }
+  .others-toggle { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px 8px 16px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--text-2); font: inherit; font-size: 13.5px; font-weight: 500; cursor: pointer; transition: background .2s, color .2s, border-color .2s; }
+  .others-toggle:hover { background: var(--surface); color: var(--text); }
+  .others-toggle .chev { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .45s var(--spring); }
+  .others.open .others-toggle { color: var(--text); background: var(--surface); border-color: rgba(255,160,110,.22); }
+  .others.open .chev { transform: rotate(180deg); }
+  .others-panel { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .5s var(--ease), opacity .35s var(--ease); }
+  .others.open .others-panel { grid-template-rows: 1fr; opacity: 1; }
+  .others-inner { overflow: hidden; min-height: 0; }
+  .others-list { list-style: none; margin: 14px 0 0; padding: 6px; border-radius: 20px; background: rgba(14,12,11,.45); border: 1px solid var(--line); text-align: left; }
+  .others-list a { display: grid; grid-template-columns: 38px 1fr auto 18px; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 14px; color: var(--text); transition: background .2s, transform .3s var(--ease); }
+  .others-list a:hover { background: var(--surface-2); }
+  .others-list a:hover .go { transform: translateY(2px); color: var(--text); }
+  .others-list .pi { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: var(--surface-2); border: 1px solid var(--line); color: var(--text-2); }
+  .others-list .pi svg { width: 18px; height: 18px; }
+  .others-list b { display: block; font-size: 14.5px; font-weight: 600; }
+  .others-list small { display: block; font-size: 12.5px; color: var(--text-3); margin-top: 1px; }
+  .others-list .sz { font-size: 12.5px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+  .others-list .go { width: 18px; height: 18px; fill: none; stroke: var(--text-3); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .3s var(--ease), stroke .2s; }
+  .others-list .here { display: inline-block; margin-left: 8px; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; color: var(--mint); background: rgba(95,227,180,.1); vertical-align: 1px; }
+  .others-all { display: inline-flex; align-items: center; gap: 6px; margin: 12px 0 2px; font-size: 13px; color: var(--text-3); transition: color .2s; }
+  .others-all:hover { color: var(--text); }
+
   footer { padding: 40px 0 56px; border-top: 1px solid var(--line); color: var(--text-3); font-size: 13.5px; }
   footer .wrap { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
 
@@ -253,7 +279,7 @@
           <span class="lbl">Descargar Lira<small class="dl-sub">para tu dispositivo</small></span>
         </a>
       </div>
-      <p class="meta reveal d3"><span class="ver">Última versión</span> · <span class="size-lbl">se actualiza sola</span></p>
+      <p class="meta reveal d3"><span class="ver">Última versión</span> · <span class="size-lbl">se actualiza sola</span> · <a class="alt" href="#descargar">otras plataformas</a></p>
       <div class="platforms reveal d3">
         <span><svg><use href="#win" /></svg>Windows 10 y 11</span>
         <span><svg><use href="#apple" /></svg>Mac con chip Apple</span>
@@ -360,6 +386,17 @@
         </div>
         <div class="note dl-note">Gratis. Sin cuentas ni registros.</div>
         <div class="unsupported" id="unsupported"></div>
+        <div class="others" id="others">
+          <button class="others-toggle" type="button" aria-expanded="false" aria-controls="others-panel">
+            <span class="ot-lbl">Otras plataformas</span><svg class="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></svg>
+          </button>
+          <div class="others-panel" id="others-panel">
+            <div class="others-inner">
+              <ul class="others-list" id="others-list"></ul>
+              <a class="others-all" href="https://github.com/admsit0/lira-releases/releases" rel="noopener">Ver todas las versiones <span aria-hidden="true">→</span></a>
+            </div>
+          </div>
+        </div>
       </div>
 
       <div class="steps" id="steps"></div>
@@ -443,29 +480,70 @@
       b.querySelector('.os').style.display = 'none';
     });
     document.querySelector('.dl-note').style.display = 'none';
-    document.querySelectorAll('.meta').forEach((m) => (m.style.display = 'none'));
+    document.querySelectorAll('.meta').forEach((m) => (m.innerHTML = '<a class="alt" href="#descargar">Descargar para otro dispositivo</a>'));
     const u = document.getElementById('unsupported');
     u.textContent = NOT_YET[platform];
     u.style.display = 'block';
   }
 
-  // ---- the real file of the latest release ----
+  // ---- other platforms: every installer, for downloading on one device and installing on another ----
+  const FILES = { windows: /\.exe$/i, mac: /-mac\.dmg$/i, android: /\.apk$/i };
+  const ROWS = [
+    ['windows', 'Windows', '10 y 11 · instalador'],
+    ['mac', 'Mac', 'con chip Apple · .dmg'],
+    ['android', 'Android', '8 o superior · APK'],
+  ];
+  const others = document.getElementById('others');
+  const list = document.getElementById('others-list');
+  // On a supported device the button already gives its file: list only the rest.
+  const shown = ROWS.filter(([id]) => !ok || id !== platform);
+  if (!ok) others.querySelector('.ot-lbl').textContent = 'Descargar para otro dispositivo';
+  list.innerHTML = shown
+    .map(([id, name, detail]) => `<li><a href="${LATEST}" data-os="${id}" rel="noopener">
+        <span class="pi"><svg><use href="${ICON[id]}" /></svg></span>
+        <span><b>${name}</b><small>${detail}</small></span>
+        <span class="sz"></span>
+        <svg class="go" viewBox="0 0 24 24"><path d="M12 4v13m-6-6 6 6 6-6M5 20h14" /></svg>
+      </a></li>`)
+    .join('');
+  const toggle = others.querySelector('.others-toggle');
+  const setOpen = (on) => {
+    others.classList.toggle('open', on);
+    toggle.setAttribute('aria-expanded', String(on));
+  };
+  toggle.addEventListener('click', () => setOpen(!others.classList.contains('open')));
+  // "otras plataformas" in the hero: glide down to the card and open the list.
+  document.querySelectorAll('.meta .alt').forEach((a) =>
+    a.addEventListener('click', (e) => {
+      e.preventDefault();
+      document.getElementById('descargar').scrollIntoView({ behavior: 'smooth' });
+      setTimeout(() => setOpen(true), 550);
+    }),
+  );
+
+  // ---- the real files of the latest release ----
   const fmtMB = (b) => `${(b / 1048576).toFixed(b > 50 * 1048576 ? 0 : 1).replace('.', ',')} MB`;
-  if (ok) {
-    fetch(`https://api.github.com/repos/${REPO}/releases/latest`, { headers: { Accept: 'application/vnd.github+json' } })
-      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
-      .then((rel) => {
-        const want = { android: /\.apk$/i, windows: /\.exe$/i, mac: /-mac\.dmg$/i }[platform];
-        const asset = (rel.assets || []).find((a) => want.test(a.name));
+  fetch(`https://api.github.com/repos/${REPO}/releases/latest`, { headers: { Accept: 'application/vnd.github+json' } })
+    .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+    .then((rel) => {
+      const find = (id) => (rel.assets || []).find((a) => FILES[id].test(a.name));
+      list.querySelectorAll('a[data-os]').forEach((a) => {
+        const f = find(a.dataset.os);
+        if (!f) return;
+        a.href = f.browser_download_url;
+        a.querySelector('.sz').textContent = fmtMB(f.size);
+      });
+      if (ok) {
+        const asset = find(platform);
         if (!asset) return;
         btns.forEach((b) => (b.href = asset.browser_download_url));
         const v = String(rel.tag_name || '').replace(/^v/i, '');
         document.querySelectorAll('.ver').forEach((e) => (e.textContent = `Versión ${v}`));
         document.querySelectorAll('.size-lbl').forEach((e) => (e.textContent = `${fmtMB(asset.size)} · se actualiza sola`));
         document.querySelectorAll('.dl-note').forEach((e) => (e.textContent = `Lira ${v} · ${fmtMB(asset.size)} · gratis, sin cuentas ni registros.`));
-      })
-      .catch(() => {}); // the button already points at the releases page
-  }
+      }
+    })
+    .catch(() => {}); // the buttons already point at the releases page
 
   // ---- the little living details ----
   const bars = document.querySelector('.bars');
